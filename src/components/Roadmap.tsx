@@ -35,6 +35,9 @@ interface RoadmapProps {
   onToggleBookmark: (skillId: string) => void;
   onUpdateSkillNote: (skillId: string, note: string) => void;
   onOpenPlans: () => void;
+  onOpenDashboard?: () => void;
+  dailyGoalMinutes?: number;
+  studyLogByDate?: Record<string, number>;
   openVideoRequest?: { skillId: string; nonce: number } | null;
 }
 
@@ -54,6 +57,9 @@ export function Roadmap({
   onToggleBookmark,
   onUpdateSkillNote,
   onOpenPlans,
+  onOpenDashboard,
+  dailyGoalMinutes = 120,
+  studyLogByDate = {},
   openVideoRequest,
 }: RoadmapProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -207,12 +213,15 @@ export function Roadmap({
         </button>
       </div>
 
-      {/* Compact Progress Summary */}
+      {/* Compact Study Dashboard Summary */}
       <ProgressTracker
         skills={AI_SKILLS}
         learnedSkillIds={learnedSkillIds}
         watchedVideoIds={watchedVideoIds}
         personalQueueCount={personalQueueIds.length}
+        dailyGoalMinutes={dailyGoalMinutes}
+        studyLogByDate={studyLogByDate}
+        onOpenDashboard={onOpenDashboard}
         variant="compact"
       />
 

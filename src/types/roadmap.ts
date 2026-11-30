@@ -84,6 +84,8 @@ export interface RoadmapPersistedState {
   completedSprintItemIds: string[];
   skillNotes: Record<string, string>;
   studyPace: StudyPace;
+  dailyGoalMinutes: number;
+  studyLogByDate: Record<string, number>;
   activeSkillId: string;
   activeVideoId: string;
 }

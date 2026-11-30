@@ -6,6 +6,26 @@ import { RoadmapPersistedState, StudyPace, ThemeMode } from '../types/roadmap';
 const STORAGE_KEY = 'ai-roadmap-progress-v1';
 const THEME_KEY = 'ai-roadmap-theme';
 
+function getTodayDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function paceToMinutes(pace: StudyPace): number {
+  if (pace === 'part-time') return 60;
+  if (pace === 'intensive') return 240;
+  return 120;
+}
+
+function minutesToPace(minutes: number): StudyPace {
+  if (minutes <= 75) return 'part-time';
+  if (minutes >= 210) return 'intensive';
+  return 'standard';
+}
+
 const DEFAULT_STATE: RoadmapPersistedState = {
   learnedSkillIds: [],
   watchedVideoIds: [],
@@ -14,6 +34,8 @@ const DEFAULT_STATE: RoadmapPersistedState = {
   completedSprintItemIds: [],
   skillNotes: {},
   studyPace: 'standard',
+  dailyGoalMinutes: 120,
+  studyLogByDate: {},
   activeSkillId: AI_SKILLS[0].id,
   activeVideoId: AI_SKILLS[0].videos[0].id,
 };
@@ -56,6 +78,26 @@ function loadInitialState(): RoadmapPersistedState {
       }
     }
 
+    const cleanGoalMinutes =
+      typeof parsed.dailyGoalMinutes === 'number' &&
+      Number.isFinite(parsed.dailyGoalMinutes)
+        ? Math.min(720, Math.max(15, Math.round(parsed.dailyGoalMinutes)))
+        : paceToMinutes(pace);
+
+    const cleanStudyLog: Record<string, number> = {};
+    if (parsed.studyLogByDate && typeof parsed.studyLogByDate === 'object') {
+      for (const [dateKey, mins] of Object.entries(parsed.studyLogByDate)) {
+        if (
+          /^\d{4}-\d{2}-\d{2}$/.test(dateKey) &&
+          typeof mins === 'number' &&
+          Number.isFinite(mins) &&
+          mins > 0
+        ) {
+          cleanStudyLog[dateKey] = Math.round(mins);
+        }
+      }
+    }
+
     return {
       learnedSkillIds: (parsed.learnedSkillIds ?? []).filter((id) => validSkillIds.has(id)),
       watchedVideoIds: (parsed.watchedVideoIds ?? []).filter((id) => validVideoIds.has(id)),
@@ -68,6 +110,8 @@ function loadInitialState(): RoadmapPersistedState {
       ),
       skillNotes: cleanNotes,
       studyPace: pace,
+      dailyGoalMinutes: cleanGoalMinutes,
+      studyLogByDate: cleanStudyLog,
       activeSkillId: activeSkill.id,
       activeVideoId: activeVideo.id,
     };
@@ -248,8 +292,61 @@ export function useRoadmapState() {
   }, []);
 
   const setStudyPace = useCallback((studyPace: StudyPace) => {
-    setState((prev) => ({ ...prev, studyPace }));
+    setState((prev) => ({
+      ...prev,
+      studyPace,
+      dailyGoalMinutes: paceToMinutes(studyPace),
+    }));
     setAnnouncement(`Updated study pace to ${studyPace}`);
+  }, []);
+
+  const setDailyGoalMinutes = useCallback((minutes: number) => {
+    const clamped = Math.min(720, Math.max(15, Math.round(minutes)));
+    setState((prev) => ({
+      ...prev,
+      dailyGoalMinutes: clamped,
+      studyPace: minutesToPace(clamped),
+    }));
+    setAnnouncement(`Updated daily study goal to ${clamped} minutes`);
+  }, []);
+
+  const logStudyMinutes = useCallback((minutes: number) => {
+    const delta = Math.round(minutes);
+    if (!Number.isFinite(delta) || delta === 0) return;
+    const todayKey = getTodayDateKey();
+    setState((prev) => {
+      const current = prev.studyLogByDate[todayKey] ?? 0;
+      const next = Math.max(0, current + delta);
+      const updatedLog = { ...prev.studyLogByDate };
+      if (next === 0) {
+        delete updatedLog[todayKey];
+      } else {
+        updatedLog[todayKey] = next;
+      }
+      return {
+        ...prev,
+        studyLogByDate: updatedLog,
+      };
+    });
+    setAnnouncement(
+      delta > 0
+        ? `Logged ${delta} minutes of study time for today`
+        : `Removed ${Math.abs(delta)} minutes from today's study log`
+    );
+  }, []);
+
+  const clearTodayStudyLog = useCallback(() => {
+    const todayKey = getTodayDateKey();
+    setState((prev) => {
+      if (!(todayKey in prev.studyLogByDate)) return prev;
+      const updatedLog = { ...prev.studyLogByDate };
+      delete updatedLog[todayKey];
+      return {
+        ...prev,
+        studyLogByDate: updatedLog,
+      };
+    });
+    setAnnouncement("Cleared today's study log");
   }, []);
 
   const moveQueueItem = useCallback((skillId: string, direction: 'up' | 'down') => {
@@ -316,6 +413,7 @@ export function useRoadmapState() {
       watchedVideoIds: [],
       completedDayIds: [],
       completedSprintItemIds: [],
+      studyLogByDate: {},
     }));
     setAnnouncement('Reset all learning progress');
   }, []);
@@ -335,6 +433,9 @@ export function useRoadmapState() {
     toggleDayMilestone,
     toggleSprintItem,
     setStudyPace,
+    setDailyGoalMinutes,
+    logStudyMinutes,
+    clearTodayStudyLog,
     moveQueueItem,
     applySharedRoadmap,
     dismissSharedRoadmap,

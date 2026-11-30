@@ -24,6 +24,9 @@ export default function App() {
     toggleDayMilestone,
     toggleSprintItem,
     setStudyPace,
+    setDailyGoalMinutes,
+    logStudyMinutes,
+    clearTodayStudyLog,
     moveQueueItem,
     applySharedRoadmap,
     dismissSharedRoadmap,
@@ -109,6 +112,9 @@ export default function App() {
             onToggleBookmark={toggleBookmark}
             onUpdateSkillNote={updateSkillNote}
             onOpenPlans={() => setActiveView('plans')}
+            onOpenDashboard={() => setActiveView('progress')}
+            dailyGoalMinutes={state.dailyGoalMinutes}
+            studyLogByDate={state.studyLogByDate}
             openVideoRequest={openVideoRequest}
           />
         )}
@@ -149,8 +155,14 @@ export default function App() {
             personalQueueCount={state.personalQueueIds.length}
             completedDayIds={state.completedDayIds}
             completedSprintItemIds={state.completedSprintItemIds}
-            studyPace={state.studyPace}
+            dailyGoalMinutes={state.dailyGoalMinutes}
+            studyLogByDate={state.studyLogByDate}
             variant="detailed"
+            onChangeDailyGoal={setDailyGoalMinutes}
+            onLogStudyMinutes={logStudyMinutes}
+            onClearTodayStudyLog={clearTodayStudyLog}
+            onToggleLearned={toggleLearned}
+            onOpenSkill={handleOpenSkillFromPlanOrQueue}
             onSelectCategory={handleSelectCategoryFromProgress}
             onOpenPlans={() => setActiveView('plans')}
             onResetProgress={resetProgress}

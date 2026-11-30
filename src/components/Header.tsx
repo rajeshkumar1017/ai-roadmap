@@ -12,7 +12,7 @@ const NAV_ITEMS: { id: AppView; label: string }[] = [
   { id: 'roadmap', label: 'Curriculum' },
   { id: 'plans', label: 'Study Plans' },
   { id: 'queue', label: 'My Roadmap' },
-  { id: 'progress', label: 'Progress' },
+  { id: 'progress', label: 'Dashboard' },
   { id: 'guide', label: 'Guide' },
 ];
 
