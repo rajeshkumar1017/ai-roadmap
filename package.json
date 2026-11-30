@@ -1,7 +1,12 @@
 {
-  "name": "react-example",
+  "name": "ai-roadmap",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "homepage": "https://rajeshkumar1017.github.io/ai-roadmap/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rajeshkumar1017/ai-roadmap.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

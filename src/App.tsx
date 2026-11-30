@@ -192,6 +192,14 @@ export default function App() {
             >
               Guide
             </button>
+            <a
+              href="https://github.com/rajeshkumar1017/ai-roadmap"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-900 dark:hover:text-slate-200"
+            >
+              GitHub
+            </a>
           </div>
         </div>
       </footer>

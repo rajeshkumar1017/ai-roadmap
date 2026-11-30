@@ -237,12 +237,13 @@ npm run dev
           </div>
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Production Build &amp; Hosting
+              Production Build &amp; GitHub Pages
             </p>
             <pre className="mt-1.5 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
 {`npm run build
 # Outputs static bundle to dist/
-# Deploy dist/ to Cloud Run, Vercel, Netlify, or Cloudflare Pages`}
+# Repo: https://github.com/rajeshkumar1017/ai-roadmap
+# Live: https://rajeshkumar1017.github.io/ai-roadmap/`}
             </pre>
           </div>
         </div>

@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_ACTIONS === 'true' ? '/ai-roadmap-local/' : '/',
+    base: process.env.GITHUB_ACTIONS === 'true' ? '/ai-roadmap/' : '/',
     plugins: [
       react(),
       tailwindcss(),
