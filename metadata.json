@@ -1,0 +1,6 @@
+{
+  "name": "AI Roadmap",
+  "description": "A curated, interactive AI engineering curriculum with embedded video lessons, multi-facet filtering, progress tracking, and a personal roadmap builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
